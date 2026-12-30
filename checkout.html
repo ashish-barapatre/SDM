@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 min-h-[70vh]">
+    <h1 class="font-display text-3xl font-bold text-slate-900 mb-8">Secure Checkout</h1>
+    <div id="checkout-root">
+      <div class="skeleton h-64 rounded-2xl"></div>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    async function initCheckout() {
+      if (!AB.getToken()) {
+        window.location.href = '/account?redirect=/checkout';
+        return;
+      }
+
+      const root = document.getElementById('checkout-root');
+      try {
+        const [cartData, profileData] = await Promise.all([
+          AB.api('/api/cart'),
+          AB.api('/api/auth/profile'),
+        ]);
+
+        if (!cartData.items || cartData.items.length === 0) {
+          root.innerHTML = `
+            <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-xl mx-auto">
+              <h2 class="font-display text-xl font-bold mb-2">No items in cart to checkout</h2>
+              <p class="text-sm text-slate-500 mb-6">Add a laptop to your cart before proceeding to checkout.</p>
+              <a href="/shop" class="px-6 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold">Browse Laptops</a>
+            </div>
+          `;
+          return;
+        }
+
+        const user = profileData.user;
+        const defaultAddr = (profileData.addresses || []).find((a) => a.is_default) || profileData.addresses[0] || {};
+
+        root.innerHTML = `
+          <form id="checkout-form" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Contact & Shipping -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <h2 class="font-display text-xl font-bold text-slate-900">1. Shipping &amp; Contact Information</h2>
+                ${profileData.addresses.length > 0 ? `
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Use Saved Address</label>
+                    <select id="saved-addr-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50">
+                      ${profileData.addresses.map((a, idx) => `<option value="${idx}">${AB.escapeHtml(a.label)} — ${AB.escapeHtml(a.address_line)}, ${AB.escapeHtml(a.city)}</option>`).join('')}
+                    </select>
+                  </div>
+                ` : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                    <input id="c-name" type="text" required value="${AB.escapeHtml(defaultAddr.full_name || user.name || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                    <input id="c-email" type="email" required value="${AB.escapeHtml(user.email || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                  <input id="c-phone" type="tel" required value="${AB.escapeHtml(defaultAddr.phone || user.phone || '')}" placeholder="+1 (555) 000-0000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Street Address</label>
+                  <input id="c-address" type="text" required value="${AB.escapeHtml(defaultAddr.address_line || '')}" placeholder="123 Innovation Way, Apt 4B" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">City</label>
+                    <input id="c-city" type="text" required value="${AB.escapeHtml(defaultAddr.city || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">State / Province</label>
+                    <input id="c-state" type="text" required value="${AB.escapeHtml(defaultAddr.state || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Postal Code</label>
+                    <input id="c-postal" type="text" required value="${AB.escapeHtml(defaultAddr.postal_code || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Method -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <h2 class="font-display text-xl font-bold text-slate-900">2. Payment Method</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label class="border-2 border-blue-600 bg-blue-50/40 rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+                    <input type="radio" name="payment_method" value="COD" checked class="mt-1 accent-blue-600" />
+                    <div>
+                      <p class="font-display font-bold text-sm text-slate-900">Cash on Delivery (COD)</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Pay in cash or UPI/card upon doorstep inspection.</p>
+                    </div>
+                  </label>
+                  <label class="border border-slate-200 hover:border-blue-400 rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+                    <input type="radio" name="payment_method" value="ONLINE" class="mt-1 accent-blue-600" />
+                    <div>
+                      <p class="font-display font-bold text-sm text-slate-900">Online Payment (Gateway Ready)</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Stripe / Razorpay integration-ready structure.</p>
+                    </div>
+                  </label>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Delivery Notes (Optional)</label>
+                  <input id="c-notes" type="text" placeholder="Gate code, preferred delivery window..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="lg:col-span-5">
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 sticky top-24 space-y-5">
+                <h2 class="font-display text-xl font-bold text-slate-900">Order Summary</h2>
+                <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1">
+                  ${cartData.items.map((item) => `
+                    <div class="py-3 flex items-center gap-3">
+                      <img src="${AB.escapeHtml(item.image_url)}" class="w-16 h-12 rounded-lg object-cover bg-slate-100 shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-slate-900 truncate">${AB.escapeHtml(item.name)}</p>
+                        <p class="text-xs text-slate-500">Qty: ${item.quantity} × ${AB.formatPrice(item.price)}</p>
+                      </div>
+                      <p class="font-display font-bold text-sm text-slate-900">${AB.formatPrice(item.price * item.quantity)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="border-t border-slate-100 pt-4 space-y-2 text-sm">
+                  <div class="flex justify-between text-slate-600">
+                    <span>Subtotal</span>
+                    <span>${AB.formatPrice(cartData.summary.subtotal)}</span>
+                  </div>
+                  <div class="flex justify-between text-emerald-600 font-medium">
+                    <span>Discounts Saved</span>
+                    <span>-${AB.formatPrice(cartData.summary.discountTotal)}</span>
+                  </div>
+                  <div class="flex justify-between text-slate-600">
+                    <span>Shipping</span>
+                    <span class="text-emerald-600 font-semibold">FREE</span>
+                  </div>
+                  <div class="flex justify-between items-baseline pt-2 border-t border-slate-100">
+                    <span class="font-display font-bold text-base">Total</span>
+                    <span class="font-display font-bold text-2xl text-slate-900">${AB.formatPrice(cartData.summary.total)}</span>
+                  </div>
+                </div>
+                <button id="place-order-btn" type="submit" class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition shadow-lg shadow-blue-600/25">
+                  Confirm &amp; Place Order
+                </button>
+              </div>
+            </div>
+          </form>
+        `;
+
+        const addrSelect = document.getElementById('saved-addr-select');
+        if (addrSelect) {
+          addrSelect.addEventListener('change', (e) => {
+            const addr = profileData.addresses[Number(e.target.value)];
+            if (!addr) return;
+            document.getElementById('c-name').value = addr.full_name;
+            document.getElementById('c-phone').value = addr.phone;
+            document.getElementById('c-address').value = addr.address_line;
+            document.getElementById('c-city').value = addr.city;
+            document.getElementById('c-state').value = addr.state;
+            document.getElementById('c-postal').value = addr.postal_code;
+          });
+        }
+
+        document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('place-order-btn');
+          btn.disabled = true;
+          btn.textContent = 'Processing Order...';
+
+          try {
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            const res = await AB.api('/api/orders', {
+              method: 'POST',
+              body: JSON.stringify({
+                customer_name: document.getElementById('c-name').value,
+                customer_email: document.getElementById('c-email').value,
+                customer_phone: document.getElementById('c-phone').value,
+                shipping_address: document.getElementById('c-address').value,
+                city: document.getElementById('c-city').value,
+                state: document.getElementById('c-state').value,
+                postal_code: document.getElementById('c-postal').value,
+                payment_method: paymentMethod,
+                notes: document.getElementById('c-notes').value,
+              }),
+            });
+
+            await AB.updateCartBadge();
+            root.innerHTML = `
+              <div class="bg-white rounded-3xl border border-slate-200 p-10 max-w-2xl mx-auto text-center shadow-sm">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 text-2xl font-bold">✓</div>
+                <p class="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Order Confirmed</p>
+                <h2 class="font-display text-3xl font-bold text-slate-900 mb-2">Thank You, ${AB.escapeHtml(res.order.customer_name)}!</h2>
+                <p class="text-slate-600 text-sm mb-6">Your order <span class="font-bold text-slate-900">${AB.escapeHtml(res.order.order_number)}</span> has been placed (${AB.escapeHtml(res.order.payment_method)}).</p>
+                <div class="bg-slate-50 rounded-2xl p-5 text-left text-sm space-y-2 mb-6 border border-slate-200">
+                  <div class="flex justify-between"><span class="text-slate-500">Order ID:</span><span class="font-bold">${AB.escapeHtml(res.order.order_number)}</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Status:</span><span class="font-semibold text-blue-600 uppercase">${AB.escapeHtml(res.order.order_status)}</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Total Amount:</span><span class="font-bold">${AB.formatPrice(res.order.total_amount)}</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Shipping To:</span><span class="font-medium text-right">${AB.escapeHtml(res.order.shipping_address)}, ${AB.escapeHtml(res.order.city)}</span></div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                  <a href="/account?tab=orders" class="px-6 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-blue-600 transition">Track Order</a>
+                  <a href="/shop" class="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:border-slate-900 transition">Continue Shopping</a>
+                </div>
+              </div>
+            `;
+          } catch (err) {
+            AB.toast(err.message, 'error');
+            btn.disabled = false;
+            btn.textContent = 'Confirm & Place Order';
+          }
+        });
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    }
+
+    initCheckout();
+  </script>
+</body>
+</html>

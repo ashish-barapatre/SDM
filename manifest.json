@@ -1,0 +1,17 @@
+{
+  "name": "AB Laptops — Precision Performance Laptops",
+  "short_name": "AB Laptops",
+  "description": "Shop ultra-thin ultrabooks, RTX gaming rigs, AI PCs, and OLED creator workstations engineered by AB Laptops.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B14",
+  "theme_color": "#00E5FF",
+  "icons": [
+    {
+      "src": "/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

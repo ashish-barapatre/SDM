@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <div id="admin-root"></div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const ADMIN_TOKEN_KEY = 'ab_admin_token';
+    let currentSection = 'overview';
+    let cachedBrands = [];
+    let cachedCategories = [];
+    let cachedProducts = [];
+
+    function getAdminToken() {
+      return localStorage.getItem(ADMIN_TOKEN_KEY);
+    }
+
+    async function adminApi(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      const token = getAdminToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(url, { ...options, headers, credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function renderAdminLogin() {
+      document.getElementById('admin-root').innerHTML = `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-[#06090f]">
+          <div class="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl">
+            <div class="text-center mb-6">
+              <span class="ab-logo-glyph mb-3">AB</span>
+              <h1 class="font-display text-2xl font-bold text-slate-900">Admin Portal</h1>
+              <p class="text-xs text-slate-500 mt-1">Protected Inventory, Orders &amp; Store Management</p>
+            </div>
+            <form id="admin-login-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Email</label>
+                <input id="adm-email" type="email" required value="admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <input id="adm-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition">Sign In to Dashboard</button>
+            </form>
+            <div class="mt-6 text-center">
+              <a href="/" class="text-xs font-semibold text-slate-500 hover:text-blue-600">← Back to Storefront</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const res = await adminApi('/api/admin/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: document.getElementById('adm-email').value,
+              password: document.getElementById('adm-password').value,
+            }),
+          });
+          localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
+          AB.toast('Welcome, Administrator!');
+          renderAdminApp();
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+    }
+
+    async function renderAdminApp() {
+      try {
+        const [meData, statsData, prodData, catData, brandData] = await Promise.all([
+          adminApi('/api/admin/me'),
+          adminApi('/api/admin/stats'),
+          adminApi('/api/products?limit=100'),
+          adminApi('/api/products/categories'),
+          adminApi('/api/products/brands'),
+        ]);
+
+        cachedProducts = prodData.products;
+        cachedCategories = catData.categories;
+        cachedBrands = brandData.brands;
+
+        const navBtn = (id, label) => `
+          <button onclick="switchSection('${id}')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold transition ${currentSection === id ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}">${label}</button>
+        `;
+
+        document.getElementById('admin-root').innerHTML = `
+          <div class="min-h-screen flex flex-col lg:flex-row">
+            <!-- Sidebar -->
+            <aside class="w-full lg:w-64 bg-[#06090f] text-white p-5 flex flex-col shrink-0">
+              <div class="flex items-center justify-between lg:justify-start gap-3 mb-8">
+                <a href="/" class="ab-logo-mark">
+                  <span class="ab-logo-glyph">AB</span>
+                  <div>
+                    <p class="font-display font-bold text-sm">AB ADMIN</p>
+                    <p class="text-[10px] text-blue-400">Control Center</p>
+                  </div>
+                </a>
+              </div>
+              <nav class="space-y-1.5 flex-1">
+                ${navBtn('overview', 'Overview & Stats')}
+                ${navBtn('products', 'Laptops & Inventory')}
+                ${navBtn('orders', 'Customer Orders')}
+                ${navBtn('catalog', 'Brands & Categories')}
+                ${navBtn('users', 'Customers')}
+                ${navBtn('reviews', 'Customer Reviews')}
+              </nav>
+              <div class="pt-6 border-t border-slate-800 mt-6 space-y-2">
+                <p class="text-xs text-slate-400 truncate">${AB.escapeHtml(meData.admin.email)}</p>
+                <div class="flex gap-2">
+                  <a href="/" class="flex-1 text-center py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">Storefront</a>
+                  <button onclick="adminLogout()" class="flex-1 py-2 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-xs font-semibold transition">Logout</button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 p-6 lg:p-10 overflow-y-auto" id="admin-main"></main>
+          </div>
+        `;
+
+        renderSection(statsData);
+      } catch (err) {
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        renderAdminLogin();
+      }
+    }
+
+    function switchSection(sec) {
+      currentSection = sec;
+      renderAdminApp();
+    }
+
+    async function renderSection(statsData) {
+      const main = document.getElementById('admin-main');
+
+      if (currentSection === 'overview') {
+        const s = statsData.stats;
+        main.innerHTML = `
+          <h1 class="font-display text-2xl font-bold mb-6">Dashboard Overview</h1>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-bold uppercase text-slate-400">Total Revenue</p>
+              <p class="font-display text-3xl font-bold text-slate-900 mt-1">${AB.formatPrice(s.totalRevenue)}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-bold uppercase text-slate-400">Total Orders</p>
+              <p class="font-display text-3xl font-bold text-blue-600 mt-1">${s.totalOrders}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-bold uppercase text-slate-400">Total Laptops</p>
+              <p class="font-display text-3xl font-bold text-slate-900 mt-1">${s.totalProducts}</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-bold uppercase text-slate-400">Registered Users</p>
+              <p class="font-display text-3xl font-bold text-slate-900 mt-1">${s.totalUsers}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <h2 class="font-display font-bold text-lg mb-4">Recent Orders</h2>
+              ${statsData.recentOrders.length === 0 ? '<p class="text-sm text-slate-500">No orders placed yet.</p>' : `
+                <div class="divide-y divide-slate-100 text-sm">
+                  ${statsData.recentOrders.map((o) => `
+                    <div class="py-3 flex items-center justify-between">
+                      <div>
+                        <p class="font-bold text-slate-900">${AB.escapeHtml(o.order_number)}</p>
+                        <p class="text-xs text-slate-500">${AB.escapeHtml(o.customer_name)} • ${AB.escapeHtml(o.payment_method)}</p>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-bold">${AB.formatPrice(o.total_amount)}</p>
+                        <span class="text-[11px] font-bold uppercase text-blue-600">${AB.escapeHtml(o.order_status)}</span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+              <h2 class="font-display font-bold text-lg mb-4">Low Stock Alerts</h2>
+              <div class="divide-y divide-slate-100 text-sm">
+                ${statsData.lowStockProducts.map((p) => `
+                  <div class="py-3 flex items-center justify-between">
+                    <div>
+                      <p class="font-semibold text-slate-900">${AB.escapeHtml(p.name)}</p>
+                      <p class="text-xs text-slate-500">${AB.escapeHtml(p.brand_name)} • ${AB.escapeHtml(p.model_number)}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock <= 5 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">${p.stock} left</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentSection === 'products') {
+        main.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h1 class="font-display text-2xl font-bold">Manage Laptops &amp; Inventory</h1>
+            <button onclick="openProductModal()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">+ Add New Laptop</button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="p-4">Laptop</th>
+                  <th class="p-4">Brand / Category</th>
+                  <th class="p-4">Price</th>
+                  <th class="p-4">Stock</th>
+                  <th class="p-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${cachedProducts.map((p) => `
+                  <tr>
+                    <td class="p-4 flex items-center gap-3">
+                      <img src="${AB.escapeHtml(p.image_url)}" class="w-14 h-10 rounded-lg object-cover bg-slate-100" />
+                      <div>
+                        <p class="font-bold text-slate-900">${AB.escapeHtml(p.name)}</p>
+                        <p class="text-xs text-slate-500">${AB.escapeHtml(p.model_number)}</p>
+                      </div>
+                    </td>
+                    <td class="p-4 text-xs text-slate-600">${AB.escapeHtml(p.brand_name)}<br/>${AB.escapeHtml(p.category_name)}</td>
+                    <td class="p-4 font-bold">${AB.formatPrice(p.price)}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock > 5 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.stock}</span></td>
+                    <td class="p-4 text-right space-x-2">
+                      <button onclick="openProductModal(${p.id})" class="text-xs font-semibold text-blue-600 hover:underline">Edit</button>
+                      <button onclick="deleteProduct(${p.id})" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div id="product-modal-container"></div>
+        `;
+      } else if (currentSection === 'orders') {
+        const data = await adminApi('/api/admin/orders');
+        main.innerHTML = `
+          <h1 class="font-display text-2xl font-bold mb-6">Customer Orders (${data.orders.length})</h1>
+          <div class="space-y-4">
+            ${data.orders.length === 0 ? '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-sm text-slate-500">No orders yet.</div>' : data.orders.map((o) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-3 mb-3">
+                  <div>
+                    <p class="font-display font-bold text-slate-900">${AB.escapeHtml(o.order_number)} — ${AB.formatPrice(o.total_amount)}</p>
+                    <p class="text-xs text-slate-500">${AB.escapeHtml(o.customer_name)} (${AB.escapeHtml(o.customer_email)}) • ${AB.escapeHtml(o.customer_phone)}</p>
+                    <p class="text-xs text-slate-400">Ship: ${AB.escapeHtml(o.shipping_address)}, ${AB.escapeHtml(o.city)}, ${AB.escapeHtml(o.state)} ${AB.escapeHtml(o.postal_code)}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <select onchange="updateOrderStatus(${o.id}, this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+                      ${['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'].map((st) => `<option value="${st}" ${o.order_status === st ? 'selected' : ''}>${st.toUpperCase()}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="text-xs text-slate-600 space-y-1">
+                  ${o.items.map((i) => `<p>• ${AB.escapeHtml(i.product_name)} × ${i.quantity} (${AB.formatPrice(i.total_price)})</p>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (currentSection === 'catalog') {
+        main.innerHTML = `
+          <h1 class="font-display text-2xl font-bold mb-6">Brands &amp; Categories</h1>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+              <h2 class="font-display font-bold text-lg">Categories</h2>
+              <form id="add-cat-form" class="flex gap-2">
+                <input id="new-cat-name" type="text" required placeholder="New category name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Add</button>
+              </form>
+              <div class="divide-y divide-slate-100 text-sm">
+                ${cachedCategories.map((c) => `
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span>${AB.escapeHtml(c.name)} <span class="text-xs text-slate-400">(${c.product_count})</span></span>
+                    <button onclick="deleteCategory(${c.id})" class="text-xs text-red-500 hover:underline">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+              <h2 class="font-display font-bold text-lg">Brands</h2>
+              <form id="add-brand-form" class="flex gap-2">
+                <input id="new-brand-name" type="text" required placeholder="New brand name" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Add</button>
+              </form>
+              <div class="divide-y divide-slate-100 text-sm">
+                ${cachedBrands.map((b) => `
+                  <div class="py-2.5 flex items-center justify-between">
+                    <span>${AB.escapeHtml(b.name)} <span class="text-xs text-slate-400">(${b.product_count})</span></span>
+                    <button onclick="deleteBrand(${b.id})" class="text-xs text-red-500 hover:underline">Delete</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-cat-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await adminApi('/api/admin/categories', { method: 'POST', body: JSON.stringify({ name: document.getElementById('new-cat-name').value }) });
+            AB.toast('Category added!');
+            renderAdminApp();
+          } catch (err) { AB.toast(err.message, 'error'); }
+        });
+
+        document.getElementById('add-brand-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          try {
+            await adminApi('/api/admin/brands', { method: 'POST', body: JSON.stringify({ name: document.getElementById('new-brand-name').value }) });
+            AB.toast('Brand added!');
+            renderAdminApp();
+          } catch (err) { AB.toast(err.message, 'error'); }
+        });
+      } else if (currentSection === 'users') {
+        const data = await adminApi('/api/admin/users');
+        main.innerHTML = `
+          <h1 class="font-display text-2xl font-bold mb-6">Registered Customers (${data.users.length})</h1>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr><th class="p-4">Name</th><th class="p-4">Email</th><th class="p-4">Phone</th><th class="p-4">Orders</th><th class="p-4">Total Spent</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${data.users.map((u) => `
+                  <tr>
+                    <td class="p-4 font-semibold">${AB.escapeHtml(u.name)}</td>
+                    <td class="p-4 text-slate-600">${AB.escapeHtml(u.email)}</td>
+                    <td class="p-4 text-slate-600">${AB.escapeHtml(u.phone || '—')}</td>
+                    <td class="p-4 font-semibold">${u.order_count}</td>
+                    <td class="p-4 font-bold">${AB.formatPrice(u.total_spent)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (currentSection === 'reviews') {
+        const data = await adminApi('/api/admin/reviews');
+        main.innerHTML = `
+          <h1 class="font-display text-2xl font-bold mb-6">Manage Customer Reviews (${data.reviews.length})</h1>
+          <div class="space-y-3">
+            ${data.reviews.map((r) => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-start justify-between gap-4">
+                <div>
+                  <p class="text-xs font-bold text-blue-600">${AB.escapeHtml(r.product_name)}</p>
+                  <p class="font-semibold text-sm text-slate-900 mt-0.5">${AB.escapeHtml(r.user_name)} — <span class="text-amber-500">${'★'.repeat(r.rating)}</span></p>
+                  <p class="text-sm text-slate-600 mt-1">${AB.escapeHtml(r.comment)}</p>
+                </div>
+                <button onclick="deleteReview(${r.id})" class="text-xs font-semibold text-red-600 hover:underline shrink-0">Delete</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function openProductModal(productId = null) {
+      const p = productId ? cachedProducts.find((x) => x.id === productId) : null;
+      const modal = document.getElementById('product-modal-container');
+      modal.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="font-display text-xl font-bold">${p ? 'Edit Laptop' : 'Add New Laptop'}</h2>
+              <button onclick="document.getElementById('product-modal-container').innerHTML=''" class="text-slate-400 hover:text-slate-900 font-bold">✕</button>
+            </div>
+            <form id="product-form" class="space-y-4 text-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="pm-name" type="text" required placeholder="Laptop Name" value="${AB.escapeHtml(p?.name || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-model" type="text" required placeholder="Model Number" value="${AB.escapeHtml(p?.model_number || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select id="pm-brand" class="px-3.5 py-2.5 rounded-xl border border-slate-200">
+                  ${cachedBrands.map((b) => `<option value="${b.id}" ${p?.brand_id === b.id ? 'selected' : ''}>${AB.escapeHtml(b.name)}</option>`).join('')}
+                </select>
+                <select id="pm-cat" class="px-3.5 py-2.5 rounded-xl border border-slate-200">
+                  ${cachedCategories.map((c) => `<option value="${c.id}" ${p?.category_id === c.id ? 'selected' : ''}>${AB.escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <input id="pm-price" type="number" step="0.01" required placeholder="Price ($)" value="${p?.price || ''}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-orig" type="number" step="0.01" placeholder="Original Price ($)" value="${p?.original_price || ''}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-stock" type="number" required placeholder="Stock" value="${p?.stock ?? 10}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="pm-cpu" type="text" required placeholder="Processor" value="${AB.escapeHtml(p?.processor || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-ram" type="text" required placeholder="RAM (e.g., 16GB DDR5)" value="${AB.escapeHtml(p?.ram || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-storage" type="text" required placeholder="Storage (e.g., 1TB NVMe SSD)" value="${AB.escapeHtml(p?.storage || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-gpu" type="text" required placeholder="Graphics Card" value="${AB.escapeHtml(p?.graphics || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-display" type="text" required placeholder="Display" value="${AB.escapeHtml(p?.display || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-os" type="text" required placeholder="Operating System" value="${AB.escapeHtml(p?.os || 'Windows 11 Home')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-battery" type="text" placeholder="Battery" value="${AB.escapeHtml(p?.battery || 'Up to 12 Hours')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-warranty" type="text" placeholder="Warranty" value="${AB.escapeHtml(p?.warranty || '1 Year Onsite Warranty')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="pm-img-url" type="url" placeholder="Image URL (or upload file below)" value="${AB.escapeHtml(p?.image_url || '')}" class="px-3.5 py-2.5 rounded-xl border border-slate-200" />
+                <input id="pm-img-file" type="file" accept="image/*" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <textarea id="pm-desc" rows="3" required placeholder="Product description" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200">${AB.escapeHtml(p?.description || '')}</textarea>
+              <div class="flex gap-6">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold"><input id="pm-feat" type="checkbox" ${p?.is_featured ? 'checked' : ''} /> Featured</label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold"><input id="pm-best" type="checkbox" ${p?.is_bestseller ? 'checked' : ''} /> Bestseller</label>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold">${p ? 'Save Changes' : 'Create Laptop'}</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('product-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const fd = new FormData();
+          fd.append('name', document.getElementById('pm-name').value);
+          fd.append('model_number', document.getElementById('pm-model').value);
+          fd.append('brand_id', document.getElementById('pm-brand').value);
+          fd.append('category_id', document.getElementById('pm-cat').value);
+          fd.append('price', document.getElementById('pm-price').value);
+          fd.append('original_price', document.getElementById('pm-orig').value || document.getElementById('pm-price').value);
+          fd.append('stock', document.getElementById('pm-stock').value);
+          fd.append('processor', document.getElementById('pm-cpu').value);
+          fd.append('ram', document.getElementById('pm-ram').value);
+          fd.append('storage', document.getElementById('pm-storage').value);
+          fd.append('graphics', document.getElementById('pm-gpu').value);
+          fd.append('display', document.getElementById('pm-display').value);
+          fd.append('os', document.getElementById('pm-os').value);
+          fd.append('battery', document.getElementById('pm-battery').value);
+          fd.append('warranty', document.getElementById('pm-warranty').value);
+          fd.append('description', document.getElementById('pm-desc').value);
+          fd.append('image_url', document.getElementById('pm-img-url').value);
+          fd.append('is_featured', document.getElementById('pm-feat').checked);
+          fd.append('is_bestseller', document.getElementById('pm-best').checked);
+
+          const file = document.getElementById('pm-img-file').files[0];
+          if (file) fd.append('image', file);
+
+          if (p) {
+            await adminApi(`/api/admin/products/${p.id}`, { method: 'PUT', body: fd });
+            AB.toast('Laptop updated!');
+          } else {
+            await adminApi('/api/admin/products', { method: 'POST', body: fd });
+            AB.toast('Laptop added!');
+          }
+          document.getElementById('product-modal-container').innerHTML = '';
+          renderAdminApp();
+        } catch (err) {
+          AB.toast(err.message, 'error');
+        }
+      });
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this laptop?')) return;
+      try {
+        await adminApi(`/api/admin/products/${id}`, { method: 'DELETE' });
+        AB.toast('Laptop deleted.', 'info');
+        renderAdminApp();
+      } catch (err) { AB.toast(err.message, 'error'); }
+    }
+
+    async function updateOrderStatus(id, status) {
+      try {
+        await adminApi(`/api/admin/orders/${id}/status`, { method: 'PUT', body: JSON.stringify({ order_status: status }) });
+        AB.toast('Order status updated!');
+      } catch (err) { AB.toast(err.message, 'error'); }
+    }
+
+    async function deleteCategory(id) {
+      try {
+        await adminApi(`/api/admin/categories/${id}`, { method: 'DELETE' });
+        AB.toast('Category deleted.', 'info');
+        renderAdminApp();
+      } catch (err) { AB.toast(err.message, 'error'); }
+    }
+
+    async function deleteBrand(id) {
+      try {
+        await adminApi(`/api/admin/brands/${id}`, { method: 'DELETE' });
+        AB.toast('Brand deleted.', 'info');
+        renderAdminApp();
+      } catch (err) { AB.toast(err.message, 'error'); }
+    }
+
+    async function deleteReview(id) {
+      try {
+        await adminApi(`/api/admin/reviews/${id}`, { method: 'DELETE' });
+        AB.toast('Review deleted.', 'info');
+        renderAdminApp();
+      } catch (err) { AB.toast(err.message, 'error'); }
+    }
+
+    async function adminLogout() {
+      await adminApi('/api/admin/logout', { method: 'POST' }).catch(() => {});
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      renderAdminLogin();
+    }
+
+    if (getAdminToken()) renderAdminApp();
+    else renderAdminLogin();
+  </script>
+</body>
+</html>

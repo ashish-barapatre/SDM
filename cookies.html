@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Policy &amp; Consent Preferences | AB Laptops</title>
+  <meta name="description" content="Detailed Cookie Policy explaining how AB Laptops uses essential, functional, analytics, and marketing cookies—plus interactive controls to manage your consent anytime." />
+  <meta name="keywords" content="AB Laptops cookie policy, manage cookies, GDPR cookie consent, browser cookies" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ab-laptops.vercel.app/cookies.html" />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="ab-header"></div>
+  <main id="main-content" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <span class="badge-chip mb-3">Transparency</span>
+    <h1 class="font-display font-bold text-4xl mb-2">Cookie Policy</h1>
+    <p class="text-xs mb-8" style="color:var(--text-dim)">Last updated: December 23, 2026 • Interactive Consent Enabled</p>
+
+    <div class="glass-card rounded-3xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-display font-bold text-lg">Manage Your Current Consent</h2>
+        <p class="text-xs mt-1" style="color:var(--text-muted)">Change or withdraw your optional cookie preferences at any time.</p>
+      </div>
+      <button type="button" onclick="AB.openCookieModal()" class="btn-primary text-sm shrink-0">Open Cookie Settings</button>
+    </div>
+
+    <article class="glass-card rounded-3xl p-6 sm:p-10 ab-prose">
+      <h2>What Are Cookies?</h2>
+      <p>Cookies are small text files stored on your browser when you visit a website. They help preserve login sessions, remember your shopping cart contents, save theme preferences, and record your consent choices.</p>
+
+      <h2>Categories of Cookies We Use</h2>
+      <table>
+        <thead>
+          <tr><th>Cookie / Key</th><th>Category</th><th>Purpose</th><th>Duration</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ab_session</code></td><td>Strictly Necessary</td><td>Signed HTTP-only token authenticating logged-in User or Admin sessions.</td><td>7 days</td></tr>
+          <tr><td><code>ab_cookie_consent</code></td><td>Strictly Necessary</td><td>Stores your Cookie Policy acceptance choices so we respect your consent.</td><td>12 months</td></tr>
+          <tr><td><code>ab_laptops_cart_v1</code></td><td>Functional</td><td>Keeps guest shopping cart items preserved before sign-in.</td><td>Persistent</td></tr>
+          <tr><td><code>ab_theme_v1</code></td><td>Preferences</td><td>Remembers Dark vs. Light mode interface selection.</td><td>Persistent</td></tr>
+          <tr><td>Analytics (Optional)</td><td>Analytics</td><td>Aggregated performance &amp; Core Web Vitals telemetry (disabled until opt-in).</td><td>Up to 12 months</td></tr>
+          <tr><td>Marketing (Optional)</td><td>Marketing</td><td>Tailored discount code &amp; launch banners (disabled until opt-in).</td><td>Up to 6 months</td></tr>
+        </tbody>
+      </table>
+
+      <h2>How to Control Cookies</h2>
+      <p>You can click <strong>Open Cookie Settings</strong> above or use the “Cookie Settings” link in our footer at any time. You can also clear or block cookies directly from Chrome, Edge, Safari, or Firefox browser settings (note that disabling strictly necessary cookies will prevent login and checkout).</p>
+    </article>
+  </main>
+  <div id="ab-footer"></div>
+  <script src="/js/core.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AB Laptops Blog — Buyer’s Guides, OLED Benchmarks, AI PC &amp; Battery Tips</title>
+  <meta name="description" content="Explore 6+ in-depth SEO laptop guides from AB Laptops engineers: 2026 buyer's guide, gaming vs workstation, OLED vs Mini-LED, battery life tips, coding laptops, and AI NPUs." />
+  <meta name="keywords" content="laptop blog, best laptop guide 2026, OLED vs Mini-LED, gaming laptop vs workstation, extend laptop battery life, laptops for coding, AI PC NPU explained" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="googlebot" content="index, follow" />
+  <meta name="bingbot" content="index, follow" />
+  <link rel="canonical" href="https://ab-laptops.vercel.app/blog.html" />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "AB Laptops Research Journal",
+    "url": "https://ab-laptops.vercel.app/blog.html",
+    "description": "Technical laptop buying guides, display benchmarks, AI compute explainers, and care tips."
+  }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="ab-header"></div>
+
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <nav aria-label="Breadcrumb" class="text-xs mb-4 flex items-center gap-2" style="color:var(--text-dim)">
+      <a href="/index.html" class="hover:text-cyan-400">Home</a><span>/</span><span style="color:var(--text)">Blog &amp; Guides</span>
+    </nav>
+
+    <div class="max-w-3xl mb-10">
+      <span class="badge-chip mb-3">SEO Research Journal</span>
+      <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight">Insights, Guides &amp; <span class="text-gradient">Hardware Benchmarks</span></h1>
+      <p class="mt-3 text-sm sm:text-base" style="color:var(--text-muted)">Practical, engineer-tested articles to help you choose, calibrate, and maximize your laptop investment in 2026.</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3 mb-10">
+      <input id="blog-search" type="search" placeholder="Search guides (OLED, NPU, battery, coding...)" class="ab-input sm:max-w-md" />
+      <div class="flex flex-wrap gap-2" id="blog-cats">
+        <button type="button" data-cat="All" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-cyan-400 bg-cyan-400 text-slate-950">All</button>
+        <button type="button" data-cat="Buying Guides" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">Buying Guides</button>
+        <button type="button" data-cat="Comparisons" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">Comparisons</button>
+        <button type="button" data-cat="Display Tech" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">Display Tech</button>
+        <button type="button" data-cat="Tips & Care" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">Tips &amp; Care</button>
+        <button type="button" data-cat="Developer Guides" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">Developer</button>
+        <button type="button" data-cat="Technology" class="blog-cat-btn px-4 py-2 rounded-full text-xs font-semibold border cursor-pointer border-slate-500/30 hover:border-cyan-400">AI &amp; Tech</button>
+      </div>
+    </div>
+
+    <!-- Pre-rendered static links for search engine crawlers (replaced/enhanced by blog.js) -->
+    <div id="blog-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/how-to-choose-the-best-laptop-2026.html"><img src="/images/hero-laptop.jpg" alt="How to Choose the Best Laptop in 2026" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/how-to-choose-the-best-laptop-2026.html">How to Choose the Best Laptop in 2026: Complete Buyer’s Guide</a></h2></div>
+      </article>
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/gaming-laptop-vs-workstation-laptop.html"><img src="/images/laptop-gaming.jpg" alt="Gaming Laptop vs Creator Workstation" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/gaming-laptop-vs-workstation-laptop.html">Gaming Laptop vs. Creator Workstation: Which Powerhouse Do You Need?</a></h2></div>
+      </article>
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/oled-vs-ips-vs-mini-led-laptop-displays.html"><img src="/images/blog-display.svg" alt="OLED vs IPS vs Mini-LED Displays" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/oled-vs-ips-vs-mini-led-laptop-displays.html">OLED vs. IPS vs. Mini-LED Laptop Displays: The Ultimate Comparison</a></h2></div>
+      </article>
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/extend-laptop-battery-life-tips.html"><img src="/images/laptop-ultrabook.jpg" alt="Extend Laptop Battery Life Tips" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/extend-laptop-battery-life-tips.html">12 Proven Ways to Extend Your Laptop Battery Life &amp; Long-Term Health</a></h2></div>
+      </article>
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/best-laptops-for-coding-students-2026.html"><img src="/images/blog-coding.svg" alt="Best Laptops for Coding and Students 2026" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/best-laptops-for-coding-students-2026.html">Best Laptops for Programming, Engineering &amp; Students in 2026</a></h2></div>
+      </article>
+      <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+        <a href="/blog/ai-pc-npu-explained-laptops.html"><img src="/images/laptop-creator.jpg" alt="AI PCs and NPUs Explained" class="w-full aspect-[16/10] object-cover"/></a>
+        <div class="p-6"><h2 class="font-display font-bold text-lg"><a href="/blog/ai-pc-npu-explained-laptops.html">AI PCs &amp; NPUs Explained: Why Your Next Laptop Needs Neural Compute</a></h2></div>
+      </article>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+  <script src="/js/core.js"></script>
+  <script src="/js/blog.js"></script>
+</body>
+</html>

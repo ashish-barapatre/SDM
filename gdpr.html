@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDPR Compliance Center — Your Data Rights | AB Laptops</title>
+  <meta name="description" content="AB Laptops GDPR Compliance Center covering Articles 12–21: right to access, rectify, erase, and export your personal data in one click." />
+  <meta name="keywords" content="GDPR compliance, AB Laptops GDPR, data portability, right to erasure, DPO contact" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ab-laptops.vercel.app/gdpr.html" />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="ab-header"></div>
+  <main id="main-content" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10">
+    <div>
+      <span class="badge-chip mb-3">EU Regulation (EU) 2016/679</span>
+      <h1 class="font-display font-bold text-4xl sm:text-5xl tracking-tight">GDPR <span class="text-gradient">Compliance Center</span></h1>
+      <p class="mt-3 text-sm sm:text-base max-w-2xl" style="color:var(--text-muted)">AB Laptops upholds General Data Protection Regulation standards worldwide. Review your rights, manage consent, or submit a verified Data Subject Request below.</p>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Article 15</p><h2 class="font-display font-bold text-lg mb-1">Right of Access</h2><p class="text-xs" style="color:var(--text-muted)">Request confirmation and a copy of all personal data we hold about you.</p></div>
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Article 16</p><h2 class="font-display font-bold text-lg mb-1">Right to Rectification</h2><p class="text-xs" style="color:var(--text-muted)">Edit inaccurate contact or address details instantly in your Account profile.</p></div>
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Article 17</p><h2 class="font-display font-bold text-lg mb-1">Right to Erasure</h2><p class="text-xs" style="color:var(--text-muted)">Delete your account and anonymize personal records with one click.</p></div>
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Article 20</p><h2 class="font-display font-bold text-lg mb-1">Data Portability</h2><p class="text-xs" style="color:var(--text-muted)">Download your profile, orders, and wishlist as structured JSON anytime.</p></div>
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Article 7</p><h2 class="font-display font-bold text-lg mb-1">Withdraw Consent</h2><p class="text-xs" style="color:var(--text-muted)">Revoke optional analytics or marketing cookies via <button type="button" onclick="AB.openCookieModal()" class="text-cyan-400 underline cursor-pointer">Cookie Settings</button>.</p></div>
+      <div class="glass-card rounded-3xl p-6"><p class="font-mono-tech text-xs text-cyan-400 font-bold mb-1">Self-Service</p><h2 class="font-display font-bold text-lg mb-1">Logged-In Controls</h2><p class="text-xs" style="color:var(--text-muted)">Signed-in users can export/erase data directly inside <a href="/account.html" class="text-cyan-400 underline">My Account</a>.</p></div>
+    </div>
+
+    <!-- Interactive Data Subject Request Form -->
+    <form id="gdpr-form" class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+      <h2 class="font-display font-bold text-2xl">Submit a Data Subject Request (DSR)</h2>
+      <p class="text-xs" style="color:var(--text-muted)">Our Data Protection Officer responds to verified requests within 30 days (usually under 48 hours).</p>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Full Name</label>
+          <input id="gd-name" type="text" required class="ab-input" placeholder="Your full name" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Account Email</label>
+          <input id="gd-email" type="email" required class="ab-input" placeholder="you@example.com" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1.5">Request Type</label>
+        <select id="gd-type" class="ab-input">
+          <option value="gdpr_export">Export / Access My Personal Data (Article 15 / 20)</option>
+          <option value="gdpr_rectify">Correct / Update My Data (Article 16)</option>
+          <option value="gdpr_delete">Delete / Erase My Data (Article 17)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1.5">Additional Details</label>
+        <textarea id="gd-msg" rows="3" required placeholder="Describe your request..." class="ab-input"></textarea>
+      </div>
+      <button type="submit" class="btn-primary text-sm">Submit GDPR Request →</button>
+    </form>
+  </main>
+  <div id="ab-footer"></div>
+  <script src="/js/core.js"></script>
+  <script>
+    document.getElementById('gdpr-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('gd-name').value.trim(),
+          email: document.getElementById('gd-email').value.trim(),
+          type: document.getElementById('gd-type').value,
+          subject: 'GDPR Data Subject Request',
+          message: document.getElementById('gd-msg').value.trim()
+        })
+      });
+      if (res.ok) {
+        AB.toast('GDPR request logged! Our DPO will respond promptly.', 'success');
+        e.target.reset();
+      } else {
+        AB.toast('Please verify your details and try again.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

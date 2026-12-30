@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Laptops | AB — Technology. Performance. Innovation.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <div class="bg-[#06090f] text-white py-10 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-3xl font-bold">Explore All Laptops</h1>
+        <p class="text-slate-400 text-sm mt-1">Filter by brand, category, memory, storage, and budget.</p>
+      </div>
+      <div class="flex items-center gap-3 w-full md:w-auto">
+        <input id="search-input" type="search" placeholder="Search model, CPU, GPU..." class="w-full md:w-80 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-blue-500" />
+        <select id="sort-select" class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-blue-500">
+          <option value="newest">Newest</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="discount">Best Deals</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- Sidebar Filters -->
+      <aside class="lg:col-span-3 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base">Filters</h2>
+            <button id="clear-filters-btn" class="text-xs font-semibold text-blue-600 hover:underline">Reset All</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Category</label>
+            <select id="filter-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Brand</label>
+            <select id="filter-brand" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+              <option value="">All Brands</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">RAM Capacity</label>
+            <select id="filter-ram" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+              <option value="">Any RAM</option>
+              <option value="8GB">8GB</option>
+              <option value="16GB">16GB</option>
+              <option value="32GB">32GB</option>
+              <option value="64GB">64GB</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Storage</label>
+            <select id="filter-storage" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+              <option value="">Any Storage</option>
+              <option value="512GB">512GB SSD</option>
+              <option value="1TB">1TB SSD</option>
+              <option value="2TB">2TB SSD</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Operating System</label>
+            <select id="filter-os" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+              <option value="">Any OS</option>
+              <option value="Windows">Windows 11</option>
+              <option value="macOS">macOS</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Price Range ($)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="filter-min-price" type="number" placeholder="Min" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50" />
+              <input id="filter-max-price" type="number" placeholder="Max" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50" />
+            </div>
+          </div>
+
+          <button id="apply-filters-btn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-sm font-semibold transition">
+            Apply Filters
+          </button>
+        </div>
+      </aside>
+
+      <!-- Products Grid -->
+      <div class="lg:col-span-9">
+        <div class="flex items-center justify-between mb-5">
+          <p id="results-count" class="text-sm text-slate-600 font-medium">Loading laptops...</p>
+          <a href="/compare" class="text-xs font-semibold text-blue-600 hover:underline">Go to Comparison Tool →</a>
+        </div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="ab-footer"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    async function initFilters() {
+      const [cats, brands] = await Promise.all([
+        AB.api('/api/products/categories'),
+        AB.api('/api/products/brands'),
+      ]);
+
+      const catSelect = document.getElementById('filter-category');
+      cats.categories.forEach((c) => {
+        catSelect.innerHTML += `<option value="${AB.escapeHtml(c.slug)}">${AB.escapeHtml(c.name)}</option>`;
+      });
+
+      const brandSelect = document.getElementById('filter-brand');
+      brands.brands.forEach((b) => {
+        brandSelect.innerHTML += `<option value="${AB.escapeHtml(b.slug)}">${AB.escapeHtml(b.name)}</option>`;
+      });
+
+      if (params.get('category')) catSelect.value = params.get('category');
+      if (params.get('brand')) brandSelect.value = params.get('brand');
+      if (params.get('sort')) document.getElementById('sort-select').value = params.get('sort');
+      if (params.get('q')) document.getElementById('search-input').value = params.get('q');
+    }
+
+    async function fetchProducts() {
+      const query = new URLSearchParams();
+      const q = document.getElementById('search-input').value.trim();
+      const cat = document.getElementById('filter-category').value;
+      const brand = document.getElementById('filter-brand').value;
+      const ram = document.getElementById('filter-ram').value;
+      const storage = document.getElementById('filter-storage').value;
+      const os = document.getElementById('filter-os').value;
+      const minPrice = document.getElementById('filter-min-price').value;
+      const maxPrice = document.getElementById('filter-max-price').value;
+      const sort = document.getElementById('sort-select').value;
+
+      if (q) query.set('q', q);
+      if (cat) query.set('category', cat);
+      if (brand) query.set('brand', brand);
+      if (ram) query.set('ram', ram);
+      if (storage) query.set('storage', storage);
+      if (os) query.set('os', os);
+      if (minPrice) query.set('minPrice', minPrice);
+      if (maxPrice) query.set('maxPrice', maxPrice);
+      if (sort) query.set('sort', sort);
+      if (params.get('featured')) query.set('featured', params.get('featured'));
+      if (params.get('bestseller')) query.set('bestseller', params.get('bestseller'));
+
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = '<div class="skeleton h-80 rounded-2xl"></div><div class="skeleton h-80 rounded-2xl"></div><div class="skeleton h-80 rounded-2xl"></div>';
+
+      try {
+        const data = await AB.api(`/api/products?${query.toString()}`);
+        document.getElementById('results-count').textContent = `Showing ${data.products.length} laptop${data.products.length === 1 ? '' : 's'}`;
+        if (data.products.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
+              <p class="font-display text-xl font-bold text-slate-900 mb-2">No laptops match your filters</p>
+              <p class="text-sm text-slate-500 mb-5">Try clearing some specification filters or searching a broader term.</p>
+              <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold">Reset Filters</button>
+            </div>
+          `;
+          return;
+        }
+        grid.innerHTML = data.products.map(AB.renderProductCard).join('');
+        AB.updateCompareUI();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    }
+
+    function resetAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-brand').value = '';
+      document.getElementById('filter-ram').value = '';
+      document.getElementById('filter-storage').value = '';
+      document.getElementById('filter-os').value = '';
+      document.getElementById('filter-min-price').value = '';
+      document.getElementById('filter-max-price').value = '';
+      document.getElementById('sort-select').value = 'newest';
+      window.history.replaceState({}, '', '/shop');
+      fetchProducts();
+    }
+
+    document.getElementById('apply-filters-btn').addEventListener('click', fetchProducts);
+    document.getElementById('clear-filters-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('sort-select').addEventListener('change', fetchProducts);
+    let searchTimer;
+    document.getElementById('search-input').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(fetchProducts, 300);
+    });
+
+    initFilters().then(fetchProducts);
+  </script>
+</body>
+</html>

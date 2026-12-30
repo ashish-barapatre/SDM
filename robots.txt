@@ -1,0 +1,11 @@
+# robots.txt for AB Laptops — Allow all search engine bots
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://ab-laptops.vercel.app/sitemap.xml
