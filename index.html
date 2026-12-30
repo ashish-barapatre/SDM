@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AB — Technology. Performance. Innovation. | Premium Laptop Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="ab-navbar"></div>
+
+  <!-- Hero Section -->
+  <section class="relative bg-[#06090f] text-white overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(37,99,235,0.28),_transparent_55%)]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/15 border border-blue-500/30 text-blue-400 text-xs font-semibold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+            Technology. Performance. Innovation.
+          </div>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]">
+            Find Your Perfect Laptop.
+          </h1>
+          <p class="text-slate-300 text-lg sm:text-xl max-w-xl leading-relaxed">
+            Discover powerful laptops designed for productivity, gaming, creativity, and everyday performance.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <a href="/shop" class="px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-xl shadow-blue-600/30 transition transform hover:-translate-y-0.5">
+              Explore Laptops
+            </a>
+            <a href="/shop?sort=discount" class="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm backdrop-blur transition">
+              Shop Best Deals
+            </a>
+          </div>
+          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-slate-800/80 max-w-md">
+            <div>
+              <p class="font-display text-2xl font-bold text-white">7+</p>
+              <p class="text-xs text-slate-400">Global Top Brands</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl font-bold text-white">48h</p>
+              <p class="text-xs text-slate-400">Insured Delivery</p>
+            </div>
+            <div>
+              <p class="font-display text-2xl font-bold text-white">100%</p>
+              <p class="text-xs text-slate-400">Genuine Warranty</p>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="relative rounded-3xl overflow-hidden border border-slate-800 shadow-2xl shadow-blue-950/50 bg-slate-900">
+            <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=85" alt="Premium Flagship Laptop" class="w-full h-[340px] sm:h-[430px] object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#06090f]/80 via-transparent to-transparent"></div>
+            <div class="absolute bottom-5 left-5 right-5 flex items-center justify-between bg-slate-950/80 backdrop-blur-md border border-slate-800 rounded-2xl p-4">
+              <div>
+                <p class="text-xs text-blue-400 font-semibold uppercase tracking-wider">Featured Flagship</p>
+                <p class="font-display font-bold text-white">MacBook Pro 16" &amp; RTX 4090 Series</p>
+              </div>
+              <a href="/compare" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition shrink-0">Compare Specs</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Laptop Brands -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-xl font-bold text-slate-900">Popular Laptop Brands</h2>
+      <a href="/shop" class="text-sm font-semibold text-blue-600 hover:text-blue-700">View All →</a>
+    </div>
+    <div id="brands-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+  </section>
+
+  <!-- Laptop Categories -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Curated Lineup</p>
+        <h2 class="font-display text-3xl font-bold text-slate-900">Browse by Category</h2>
+      </div>
+      <a href="/shop" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Explore Full Catalog →</a>
+    </div>
+    <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Featured Laptop Collection -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Editor's Picks</p>
+        <h2 class="font-display text-3xl font-bold text-slate-900">Featured Laptop Collection</h2>
+      </div>
+      <a href="/shop?featured=true" class="text-sm font-semibold text-blue-600 hover:text-blue-700">See All Featured →</a>
+    </div>
+    <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="skeleton h-80 rounded-2xl"></div>
+      <div class="skeleton h-80 rounded-2xl"></div>
+      <div class="skeleton h-80 rounded-2xl"></div>
+      <div class="skeleton h-80 rounded-2xl"></div>
+    </div>
+  </section>
+
+  <!-- Best-Selling Laptops -->
+  <section class="bg-white border-y border-slate-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-2">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-blue-600 mb-1">Top Rated</p>
+          <h2 class="font-display text-3xl font-bold text-slate-900">Best-Selling Laptops</h2>
+        </div>
+        <a href="/shop?bestseller=true" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Shop Bestsellers →</a>
+      </div>
+      <div id="bestsellers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Why Choose AB -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <p class="text-xs font-bold uppercase tracking-widest text-blue-600 mb-2">The AB Advantage</p>
+      <h2 class="font-display text-3xl font-bold text-slate-900">Why Choose AB?</h2>
+      <p class="text-slate-600 mt-2">Every machine is verified, benchmarked, and backed by enterprise-grade service.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 font-bold">01</div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Authorized Warranty</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">100% authentic factory-sealed laptops with official manufacturer warranty &amp; support.</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 font-bold">02</div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Side-by-Side Compare</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">Compare CPUs, GPUs, RAM, displays, and battery specs side-by-side with difference highlights.</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 font-bold">03</div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Insured 48h Shipping</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">Complimentary shock-protected express shipping with real-time order tracking.</p>
+      </div>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 font-bold">04</div>
+        <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Flexible Checkout</h3>
+        <p class="text-sm text-slate-600 leading-relaxed">Cash on Delivery and encrypted online payment-ready checkout with easy order management.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews -->
+  <section class="bg-[#06090f] text-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-400 mb-2">Verified Buyers</p>
+        <h2 class="font-display text-3xl font-bold">Trusted by Creators, Gamers &amp; Teams</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-4">"The interactive comparison tool helped me choose between the ROG Zephyrus G16 and Legion Pro 7i in minutes. Arrived next day!"</p>
+          <p class="font-display font-bold text-sm text-white">Rohan Sharma</p>
+          <p class="text-xs text-slate-400">3D Environment Artist</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-4">"Bought 4 ThinkPad X1 Carbons for our engineering leads. Transparent pricing, instant order tracking, and genuine vPro units."</p>
+          <p class="font-display font-bold text-sm text-white">Elena Vance</p>
+          <p class="text-xs text-slate-400">VP of Engineering</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <p class="text-amber-400 text-sm mb-3">★★★★★</p>
+          <p class="text-slate-300 text-sm leading-relaxed mb-4">"Cleanest laptop store I've used. Got my MacBook Air 15" M3 with a student deal and Cash on Delivery worked seamlessly."</p>
+          <p class="font-display font-bold text-sm text-white">Marcus Chen</p>
+          <p class="text-xs text-slate-400">Computer Science Student</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Subscription -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+    <div class="bg-gradient-to-r from-blue-600 to-slate-900 rounded-3xl p-8 sm:p-12 text-white flex flex-col lg:flex-row items-center justify-between gap-8 shadow-xl">
+      <div class="max-w-xl">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold mb-2">Join the AB Tech Insider List</h2>
+        <p class="text-blue-100 text-sm sm:text-base">Receive early access to RTX &amp; Apple Silicon drops, student discounts, and curated hardware guides.</p>
+      </div>
+      <form id="home-newsletter-form" class="w-full lg:w-auto flex flex-col sm:flex-row gap-3 min-w-[300px]">
+        <input type="email" required placeholder="you@example.com" class="px-4 py-3 rounded-xl bg-white text-slate-900 text-sm focus:outline-none w-full sm:w-72" />
+        <button type="submit" class="px-6 py-3 rounded-xl bg-slate-950 hover:bg-slate-900 text-white font-semibold text-sm transition shrink-0">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="ab-footer"></div>
+  <script src="/js/app.js"></script>
+  <script>
+    async function loadHomepage() {
+      try {
+        const [brandsData, catData, featData, bestData] = await Promise.all([
+          AB.api('/api/products/brands'),
+          AB.api('/api/products/categories'),
+          AB.api('/api/products?featured=true&limit=4'),
+          AB.api('/api/products?bestseller=true&limit=4'),
+        ]);
+
+        const brandsStrip = document.getElementById('brands-strip');
+        brandsStrip.innerHTML = brandsData.brands.map((b) => `
+          <a href="/shop?brand=${encodeURIComponent(b.slug)}" class="bg-white border border-slate-200 hover:border-blue-500 rounded-2xl p-4 text-center transition group shadow-sm">
+            <p class="font-display font-bold text-slate-900 group-hover:text-blue-600 transition">${AB.escapeHtml(b.name)}</p>
+            <p class="text-xs text-slate-400 mt-0.5">${b.product_count} Models</p>
+          </a>
+        `).join('');
+
+        const catGrid = document.getElementById('categories-grid');
+        catGrid.innerHTML = catData.categories.map((c) => `
+          <a href="/shop?category=${encodeURIComponent(c.slug)}" class="group relative rounded-2xl overflow-hidden bg-slate-900 h-52 flex items-end p-6 border border-slate-200 shadow-sm">
+            <img src="${AB.escapeHtml(c.image_url)}" alt="${AB.escapeHtml(c.name)}" class="absolute inset-0 w-full h-full object-cover opacity-65 group-hover:scale-105 transition duration-500" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent"></div>
+            <div class="relative z-10">
+              <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider">${c.product_count} Laptops</span>
+              <h3 class="font-display text-xl font-bold text-white mt-0.5">${AB.escapeHtml(c.name)}</h3>
+              <p class="text-xs text-slate-300 mt-1 line-clamp-2">${AB.escapeHtml(c.description)}</p>
+            </div>
+          </a>
+        `).join('');
+
+        document.getElementById('featured-grid').innerHTML = featData.products.map(AB.renderProductCard).join('');
+        document.getElementById('bestsellers-grid').innerHTML = bestData.products.map(AB.renderProductCard).join('');
+        AB.updateCompareUI();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    }
+
+    document.getElementById('home-newsletter-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      try {
+        const res = await AB.api('/api/misc/newsletter', {
+          method: 'POST',
+          body: JSON.stringify({ email: input.value }),
+        });
+        AB.toast(res.message);
+        e.target.reset();
+      } catch (err) {
+        AB.toast(err.message, 'error');
+      }
+    });
+
+    loadHomepage();
+  </script>
+</body>
+</html>
